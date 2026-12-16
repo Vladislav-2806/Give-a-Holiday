@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подари праздник 🎁</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Заставка ===== -->
+  <div class="intro" id="intro">
+    <div class="intro-snow"></div>
+    <div class="intro-tree">🎄</div>
+    <div class="intro-logo">🎁</div>
+    <h1 class="intro-title">Подари праздник</h1>
+    <p class="intro-subtitle">Тайный Санта</p>
+    <div class="intro-glow"></div>
+  </div>
+
+  <!-- ===== Фоновые украшения ===== -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="garland" id="garland"></div>
+    <canvas id="snow-canvas"></canvas>
+    <div class="snow-pile" id="snow-pile"></div>
+
+    <div class="gifts">
+      <div class="gift gift-1">🎁</div>
+      <div class="gift gift-2">🎁</div>
+      <div class="gift gift-3">🎁</div>
+      <div class="gift gift-4">🎄</div>
+    </div>
+  </div>
+
+  <!-- ===== Верёвка сверху по центру ===== -->
+  <div class="countdown-pull" id="countdown-pull" data-action="pull-countdown" title="Потяни за шарик">
+    <div class="countdown-rope"></div>
+    <div class="countdown-knot">
+      <span class="knot-snow">❄</span>
+    </div>
+  </div>
+
+  <div class="countdown-card" id="countdown-card">
+    <p class="countdown-label">До Нового года осталось</p>
+    <div class="countdown-grid">
+      <div class="countdown-item">
+        <span class="countdown-num" id="cd-days">0</span>
+        <span class="countdown-unit">дней</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" id="cd-hours">0</span>
+        <span class="countdown-unit">часов</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" id="cd-minutes">0</span>
+        <span class="countdown-unit">минут</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" id="cd-seconds">0</span>
+        <span class="countdown-unit">секунд</span>
+      </div>
+    </div>
+    <p class="countdown-hint">Нажмите на шарик, чтобы спрятать</p>
+  </div>
+
+  <!-- ===== Основной экран (ровно на высоту окна) ===== -->
+  <div class="main-viewport">
+    <main class="app">
+
+      <!-- Экран 1: Старт -->
+      <section class="screen active" id="screen-start">
+        <div class="logo-row">
+          <span class="logo">🎁</span>
+          <h1 class="title">Подари праздник</h1>
+        </div>
+        <p class="subtitle">Тайный Санта 🎄</p>
+        <div class="start-buttons">
+          <button class="btn btn-primary" data-action="organizer-login">Я организатор</button>
+          <button class="btn btn-secondary" data-action="participant-login">Я участник</button>
+        </div>
+      </section>
+
+      <!-- Экран 2: Вход организатора -->
+      <section class="screen" id="screen-organizer-login">
+        <h2 class="screen-title">Вход организатора</h2>
+        <p class="hint">Введите свой ник — игра сразу будет создана</p>
+        <form id="form-organizer-login" class="form">
+          <label>Ваш ник
+            <input type="text" id="organizer-nick" maxlength="30"
+                   placeholder="Например, Дедушка Мороз" required>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" data-action="go-start">← Назад</button>
+            <button type="submit" class="btn btn-primary">Создать игру</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Экран 3: Панель организатора -->
+      <section class="screen" id="screen-organizer">
+        <h2 class="screen-title">Панель организатора</h2>
+        <p class="hint">Организатор: <b id="organizer-name-display">—</b></p>
+
+        <div class="code-display">
+          <p class="code-label">Код приглашения для участников</p>
+          <p class="invite-code" id="invite-code-display">------</p>
+          <p class="hint">Сообщите этот код участникам — они введут его, чтобы присоединиться</p>
+        </div>
+
+        <div class="panel">
+          <h3>Присоединились (<span id="participants-count">0</span>/50)</h3>
+          <ul class="participants-list" id="participants-list"></ul>
+          <div class="organizer-actions">
+            <button class="btn btn-primary" id="btn-draw" disabled>Провести жеребьёвку 🎲</button>
+            <button class="btn btn-secondary" id="btn-export-json" disabled>Экспорт HTML</button>
+          </div>
+        </div>
+
+        <div class="organizer-footer">
+          <button class="btn btn-ghost" data-action="go-start">← На главную</button>
+          <button class="btn btn-ghost" id="btn-reset-all">Сбросить всё</button>
+        </div>
+      </section>
+
+      <!-- Экран 4: Ввод кода участником -->
+      <section class="screen" id="screen-participant-code">
+        <h2 class="screen-title">Код приглашения</h2>
+        <p class="hint">Введите код, который сообщил организатор</p>
+        <form id="form-participant-code" class="form">
+          <input type="text" id="invite-code-input" class="code-input"
+                 maxlength="6" placeholder="XXXXXX" autocomplete="off" required>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" data-action="go-start">← Назад</button>
+            <button type="submit" class="btn btn-primary">Войти</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Экран 5: Список участников -->
+      <section class="screen" id="screen-participant-list">
+        <h2 class="screen-title">Участники</h2>
+        <p class="hint" id="participant-list-hint">—</p>
+        <div class="participants-pick" id="participants-pick"></div>
+        <div class="reveal-actions">
+          <button class="btn btn-ghost" data-action="go-start">← На главную</button>
+          <button class="btn btn-primary" id="btn-new-participant" data-action="new-participant">
+            Я новый участник 🎁
+          </button>
+        </div>
+      </section>
+
+      <!-- Экран 6: Регистрация участника -->
+      <section class="screen" id="screen-participant-register">
+        <h2 class="screen-title">Регистрация</h2>
+        <p class="hint">Вы присоединяетесь к игре «Тайный Санта»</p>
+        <form id="form-register" class="form">
+          <label>Ваше имя
+            <input type="text" id="register-name" maxlength="40"
+                   placeholder="Например, Маша" required>
+          </label>
+          <label>Пожелание (необязательно)
+            <textarea id="register-wish" rows="2" maxlength="300"
+                      placeholder="Что хотите получить?"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" data-action="back-to-list">← Назад</button>
+            <button type="submit" class="btn btn-primary">Присоединиться 🎁</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Экран 7: Подтверждение -->
+      <section class="screen" id="screen-participant-confirm">
+        <h2 class="screen-title">Это точно вы?</h2>
+        <p class="hint">Не врите, Санта всё видит 🎅</p>
+        <div class="confirm-participant-card">
+          <p class="confirm-participant-name" id="confirm-participant-name">—</p>
+        </div>
+        <div class="reveal-actions">
+          <button class="btn btn-primary" id="btn-confirm-participant" data-action="confirm-participant">
+            Да, это я ✅
+          </button>
+          <button class="btn btn-ghost" data-action="back-to-list">
+            Нет, выбрать другое имя
+          </button>
+        </div>
+      </section>
+
+      <!-- Экран 8: Reveal -->
+      <section class="screen" id="screen-reveal">
+        <h2 class="screen-title">Ваше задание 🎁</h2>
+
+        <div class="reveal-stage" id="reveal-stage" data-state="frozen">
+          <div class="ice-block" id="ice-block" data-action="break-ice">
+            <div class="ice-gift">🎁</div>
+            <p class="ice-hint">Нажмите, чтобы разбить лёд ❄️</p>
+          </div>
+
+          <div class="reveal-card" id="reveal-card">
+            <p class="reveal-label">Вы — Тайный Санта для</p>
+            <p class="reveal-name" id="reveal-name">—</p>
+            <div class="reveal-wish-block">
+              <p class="reveal-wish-label">Пожелание:</p>
+              <p class="reveal-wish" id="reveal-wish">—</p>
+            </div>
+            <button class="btn btn-primary" id="btn-gift-given" data-action="gift-given">
+              ✅ Подарок подарен
+            </button>
+          </div>
+        </div>
+
+        <div class="reveal-actions">
+          <button class="btn btn-ghost" data-action="back-to-list">← К списку</button>
+          <button class="btn btn-ghost" data-action="go-start">← На главную</button>
+        </div>
+      </section>
+
+      <!-- Экран 9: Результаты -->
+      <section class="screen" id="screen-results">
+        <h2 class="screen-title">Пары жеребьёвки</h2>
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Участник</th>
+                <th>Пожелание</th>
+                <th>Санта</th>
+                <th>Подарок</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-ghost" data-action="back-organizer">← В панель</button>
+          <button class="btn btn-secondary" id="btn-export-json-2">Экспорт HTML</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== Подвал ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col footer-col-left">
+        <p class="footer-title">🎓 Учебный проект</p>
+        <p>«Подари праздник»</p>
+        <p>Локальная версия</p>
+      </div>
+      <div class="footer-col footer-col-center">
+        <p class="footer-title">🛠 Технологии</p>
+        <p>HTML · CSS · JavaScript</p>
+        <p>Python · openpyxl</p>
+      </div>
+      <div class="footer-col footer-col-right">
+        <p class="footer-title">💾 Данные</p>
+        <p>Хранятся в браузере (localStorage)</p>
+        <p>Сервер не используется</p>
+      </div>
+    </div>
+    <p class="footer-copy">© Подари праздник · Новый год 🎄</p>
+  </footer>
+
+  <!-- ===== Модалка ===== -->
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="modal-content">
+      <h3 id="confirm-title">Подтверждение</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel-btn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="confirm-accept-btn">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="js/storage.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
